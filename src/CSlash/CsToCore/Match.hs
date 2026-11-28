@@ -101,6 +101,7 @@ match (v:vs) ty eqns = assertPpr (all (isInternalName . varName) vars) (ppr vars
         PgN {} -> matchNPats vars ty (dropGroup eqns)
         PgOverS {} -> matchNPats vars ty (dropGroup eqns)
         PgAny -> matchVariables vars ty (dropGroup eqns)
+        PgCo {} -> matchCoercion vars ty (dropGroup eqns)
       where
         eqns' = NE.toList eqns
         ne l = case NE.nonEmpty l of
@@ -111,6 +112,26 @@ match (v:vs) ty eqns = assertPpr (all (isInternalName . varName) vars) (ppr vars
 matchVariables
   :: NonEmpty (Id Zk) -> Type Zk -> NonEmpty EquationInfoNE -> DsM (MatchResult CoreExpr)
 matchVariables (_ :| vars) ty eqns = match vars ty $ NE.toList $ shiftEqns eqns
+
+matchCoercion
+  :: NonEmpty (Id Zk) -> Type Zk -> NonEmpty EquationInfoNE -> DsM (MatchResult CoreExpr)
+matchCoercion (var :| vars) ty eqns@(eqn1 :| _) = do
+  let XPat (CoPat co pat _) = firstPat eqn1
+      pat_ty' = csPatType pat
+  var' <- newUniqueId var pat_ty'
+  match_result <- match (var' : vars) ty $ NE.toList $
+    decomposeFirstPat getCoPat <$> eqns
+  dsCsWrapper co $ \core_wrap -> do
+    let bind = NonRec var' (core_wrap (Var var))
+    return $ mkCoLetMatchResult bind match_result
+
+decomposeFirstPat :: (Pat Zk -> Pat Zk) -> EquationInfoNE -> EquationInfoNE
+decomposeFirstPat extract eqn@EqnMatch{ eqn_pat = pat } = eqn{ eqn_pat = fmap extract pat }
+decomposeFirstPat _ EqnDone{} = panic "decomposeFirstPat"
+
+getCoPat :: Pat Zk -> Pat Zk
+getCoPat (XPat (CoPat _ pat _)) = pat
+getCoPat _ = panic "getCoPat"
 
 {- *********************************************************************
 *                                                                      *
@@ -249,6 +270,7 @@ data PatGroup
   | PgLit Literal
   | PgN FractionalLit
   | PgOverS FastString
+  | PgCo (Type Zk)
 
 instance Show PatGroup where
   show PgAny = "PgAny"
@@ -300,4 +322,7 @@ patGroup _ (NPat _ (L _ OverLit { ol_val = oval }) mb_neg _) =
                                                                  else il_value i))
     _--(CsFractional f, is_neg)
       -> panic "unfinished"
+patGroup platform (XPat ext) = case ext of
+  CoPat _ p _ -> PgCo (csPatType p)
+  ExpansionPat _ p -> patGroup platform p
 patGroup _ pat = pprPanic "patGroup" (ppr pat)

@@ -42,11 +42,12 @@ import CSlash.Unit.Module.ModGuts
 import CSlash.Types.Name.Reader
 import CSlash.Types.SourceFile
 import CSlash.Types.Var.Id
+import CSlash.Types.Var.Class
 -- import CSlash.Types.Var (EvId)
 import CSlash.Types.SrcLoc
 import CSlash.Types.TypeEnv
 import CSlash.Types.Unique.Supply
-import CSlash.Types.Name
+import CSlash.Types.Name hiding (varName)
 import CSlash.Types.Name.Env
 import CSlash.Types.Name.Ppr
 -- import CSlash.Types.Literal ( mkLitString )
@@ -228,6 +229,9 @@ mkDsEnvs unit_env mod rdr_env type_env msg_var
                 Operations in the monad
 *                                                                      *
 ********************************************************************* -}
+ 
+newUniqueId :: Id Zk -> Type Zk -> DsM (Id Zk)
+newUniqueId id = mkSysLocalM (occNameFS (nameOccName (varName id)))
 
 newFailLocalMDs :: Type Zk -> DsM (Id Zk)
 newFailLocalMDs = mkSysLocalM (fsLit "fail")

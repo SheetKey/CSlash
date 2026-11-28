@@ -99,6 +99,9 @@ wrapBind new old body
   | new == old = body
   | otherwise = Let (NonRec new (varToCoreExpr old)) body
 
+mkCoLetMatchResult :: CoreBind -> MatchResult CoreExpr -> MatchResult CoreExpr
+mkCoLetMatchResult bind = fmap (mkCoreLet bind)
+
 mkGuardedMatchResult :: CoreExpr -> MatchResult CoreExpr -> MatchResult CoreExpr
 mkGuardedMatchResult pred_expr mr = MR_Fallible $ \fail -> do
   body <- runMatchResult fail mr
