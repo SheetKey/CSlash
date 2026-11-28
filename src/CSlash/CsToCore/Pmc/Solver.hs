@@ -251,7 +251,7 @@ addCoreCt nabla x e = do
     core_expr x (Cast e _) = core_expr x e
     core_expr x (Tick _ e) = core_expr x e
     core_expr x e
-      | Just lit <- panic "coreExprAsPmLit e"
+      | Just lit <- coreExprAsPmLit e
       = panic "pm_lit x lit"
       | Just (in_scope, [], dc, _, args) <- exprIsConApp_maybe in_scope_env e
       = data_con_app x in_scope dc args

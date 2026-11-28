@@ -15,6 +15,7 @@ import CSlash.Types.Name
 import CSlash.Core.DataCon
 import CSlash.Core.ConLike hiding (eqConLike)
 import CSlash.Utils.Outputable
+import CSlash.Utils.Trace
 import CSlash.Utils.Panic.Plain
 import CSlash.Utils.Misc (lastMaybe)
 import CSlash.Data.List.SetOps (unionLists)
@@ -251,3 +252,12 @@ instance Outputable PmLit where
 instance Outputable PmAltCon where
   ppr (PmAltConLike cl) = ppr cl
   ppr (PmAltLit l) = ppr l
+
+coreExprAsPmLit :: CoreExpr -> Maybe PmLit
+coreExprAsPmLit e | pprTrace "coreExprAsPmLit" (ppr e) False = undefined
+coreExprAsPmLit (Tick _ e) = coreExprAsPmLit e
+coreExprAsPmLit (Lit l) = panic "coreExprAsPmLit Lit"
+coreExprAsPmLit e = case collectArgs e of
+  (Var x, [Lit l]) -> panic "coreExprAsPmLit 1"
+
+  _ -> Nothing
