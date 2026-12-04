@@ -57,6 +57,7 @@ cmpLit lit1 lit2
 
 pprLiteral :: (SDoc -> SDoc) -> Literal -> SDoc
 pprLiteral _ (LitChar c) = pprCsChar c
+pprLiteral _ (LitInteger i) = integer i
 pprLiteral _ LitNullAddr = text "__NULL"
 pprLiteral _ (LitFloat f) = float (fromRat f)
 pprLiteral _ (LitDouble d) = double (fromRat d)
