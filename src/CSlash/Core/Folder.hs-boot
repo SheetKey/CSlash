@@ -6,9 +6,12 @@ import {-# SOURCE #-} CSlash.Core.Rep
 import {-# SOURCE #-} CSlash.Cs.Expr (CsExpr)
 import {-# SOURCE #-} CSlash.Tc.Types.Evidence (CsWrapper)
 -- import CSlash.Core.Type
--- import CSlash.Core.Kind
+import CSlash.Core.Kind (nonDetFoldRowEnv)
+import {-# SOURCE #-} CSlash.Core (CoreExpr)
 
 import CSlash.Types.Var
+
+import CSlash.Utils.Misc (HasDebugCallStack)
 
 data CoreFolder p env a = CoreFolder
   { cf_ty_view :: Type p -> Maybe (Type p)
@@ -24,10 +27,11 @@ data CoreFolder p env a = CoreFolder
   , cf_thole :: env -> TypeCoercionHole -> a
   , cf_khole :: env -> KindCoercionHole -> a
   , cf_set_val_row :: env -> Either (CsExpr Tc, CsWrapper Tc) (CsExpr Zk, CsWrapper Zk) -> a
+  , cf_set_val_row_zk :: env -> CoreExpr -> a
   }
 
 foldCore
-  :: Monoid a
+  :: (HasDebugCallStack, Monoid a)
   => CoreFolder p env a
   -> env
   -> ( Type p -> a, [Type p] -> a

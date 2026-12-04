@@ -1,5 +1,7 @@
 module CSlash.CsToCore.Match.Literal where
 
+import Prelude hiding ((<>))
+
 import CSlash.Platform
 
 -- import {-# SOURCE #-} GHC.HsToCore.Match ( match )
@@ -11,7 +13,6 @@ import CSlash.CsToCore.Utils
 
 import CSlash.Cs
 
--- import GHC.Tc.Utils.TcMType ( shortCutLit )
 import CSlash.Tc.Utils.TcType
 
 import CSlash.Core
@@ -20,6 +21,7 @@ import CSlash.Core.TyCon
 import CSlash.Core.Reduction ( TyReduction(..) )
 import CSlash.Core.DataCon
 import CSlash.Core.Type
+import CSlash.Core.Kind
 
 import CSlash.Types.Name
 import CSlash.Types.Literal
@@ -46,6 +48,24 @@ import Data.Int
 import Data.List.NonEmpty (NonEmpty(..))
 import Data.Word
 import GHC.Real ( Ratio(..), numerator, denominator )
+
+{- *********************************************************************
+*                                                                      *
+                Desugaring literals
+*                                                                      *
+********************************************************************* -}
+
+dsOverLit :: CsOverLit Zk -> CoreExpr
+dsOverLit OverLit{ ol_val = val, ol_ext = OverLitP nm ty } = case val of
+  CsIntegral (IL { il_value = i }) -> 
+    mkCoreApp doc (RowProj (ty, row_ty) (nameOccName nm)) (Lit $ LitInteger i)
+    where row_ty = case lookupRowEnv env nm of
+                     Just (RowTySig _ ty) -> ty
+                     _ -> panic "dsOverLit fail"
+  _ -> panic "dsOverLit unfinished"
+  where
+    env = mkRowSigEnv (typeMonoKind ty)
+    doc = text "dsOverLit" $$ (ppr ty <> dot <> ppr nm <+> ppr val)
 
 {- *********************************************************************
 *                                                                      *

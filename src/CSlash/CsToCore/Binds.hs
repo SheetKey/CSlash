@@ -236,10 +236,10 @@ dsType ty
   | otherwise
   = return $ Type ty
 
-dsSetRows :: [SetRow Zk] -> DsM CoreRowEnv
+dsSetRows :: [SetRow Zk] -> DsM (CoreRowEnv Zk)
 dsSetRows = foldM go emptyRowEnv
   where
-    go :: CoreRowEnv -> SetRow Zk -> DsM CoreRowEnv
+    go :: CoreRowEnv Zk -> SetRow Zk -> DsM (CoreRowEnv Zk)
     go !env (SetRowTy nm ty) = return $! extendRowEnv env nm (Left ty)
     go !_ SetRowValTc{} = panic "dsSetRows SetRowValTc"
     go !env (SetRowValZk nm (e, co_fn) _) = dsCsWrapper co_fn $ \core_wrap -> do

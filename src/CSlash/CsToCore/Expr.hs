@@ -76,9 +76,9 @@ dsExpr (ExprWithTySig _ e _) = dsLExpr e
 
 dsExpr (CsLit _ lit) = do panic "lit"
 
-dsExpr (CsOverLit _ lit) = do panic "overlit"
-  -- warnAboutOverflowedOverLit lit
-  -- dsOverLit lit
+dsExpr (CsOverLit _ lit) = 
+  -- warnAboutOverflowedOverLit lit TODO: Probably want the warning to happen in the fromInteger implementations
+  return $ dsOverLit lit
 
 dsExpr e@(XExpr ext_expr_tc)
   = case ext_expr_tc of

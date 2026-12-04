@@ -207,6 +207,7 @@ deepFvFolder @p @pass =
   	    Tc -> cf_kcv folder is (TcCoVar $ coHoleCoVar hole)
             _ -> panic "deepFvFolder cf_khole unreachable"
         , cf_set_val_row = \_ _ -> mempty -- TODO: error prone
+        , cf_set_val_row_zk = \_ _ -> mempty -- TODO: error prone
   	}
   in folder
 
@@ -306,6 +307,7 @@ shallowFvFolder @p @pass =
   	    Tc -> cf_kcv folder is (TcCoVar $ coHoleCoVar hole)
             _ -> panic "shallowFvFolder cf_khole unreachable"
         , cf_set_val_row = panic "set_row_val shallowfvfolder"
+        , cf_set_val_row_zk = panic "set_row_val_zk shallowfvfolder"
   	}
   in folder
 
@@ -411,6 +413,7 @@ deepCoVarFolder @p @pass =
         , cf_lam_tv = \is _ -> is
         , cf_fa_kcv = \(tacc, kacc) k -> (tacc, extendVarSet kacc k)
         , cf_set_val_row = panic "set_row_val deepcovarfolder"
+        , cf_set_val_row_zk = panic "set_row_val_zk deepcovarfolder"
         }
   in folder
 
@@ -685,6 +688,7 @@ afvFolder f_tcv f_tv f_kcv f_kv = CoreFolder
   , cf_lam_kv = \(tcvs, tvs, kcvs, kvs) v -> (tcvs, tvs, kcvs, extendVarSet kvs v)
   , cf_lam_tv = \(tcvs, tvs, kcvs, kvs) v -> (tcvs, extendVarSet tvs v, kcvs, kvs)
   , cf_set_val_row = panic "set_row_val afvfolder"
+  , cf_set_val_row_zk = panic "set_row_val_zk afvfolder"
   }
 
 {- *********************************************************************

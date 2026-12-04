@@ -19,6 +19,7 @@ import CSlash.Tc.Zonk.Type
 import CSlash.Tc.Zonk.TcType
 
 import CSlash.Builtin.Names
+import CSlash.Builtin.Types.Prim
 
 import CSlash.Core.ConLike
 import CSlash.Core.DataCon
@@ -1074,25 +1075,21 @@ usageToKind Many = UKd
 *                                                                      *
 ********************************************************************* -}
 
--- TODO
-
--- tcShortCutLit :: CsOverLit Rn -> ExpRhoType -> TcM (Maybe (CsOverLit Tc))
--- tcShortCutLit lit@OverLit{ ol_val = val } exp_res_ty
---   | Just res_ty <- checkingExpType_maybe exp_res_ty
---   = do dflags <- getDynFlags
---        let platform = targetPlatform dflags
-
--- -- Unlike GHC, we don't check for concrete types and whether the val is in range.
--- -- Instead, we check if the incoming type already has the required row, in which case
--- -- we don't need to infer a type and generate constraints as in tcApp.
--- -- The row vals are required to check in range requirements.
--- -- We are carefule about /how/ we check for the row
--- shortCutLit :: Platform -> OverLitVal -> Type Tc -> Bool
--- shortCutLit platform val res_ty = case val of
---   CsIntegral int_lit -> go_integral int_lit
---   _ -> panic "shortCutLit"
---   where
---     go_integral
+tcShortCutLit :: CsOverLit Rn -> ExpRhoType -> Maybe (CsOverLit Tc)
+tcShortCutLit lit@OverLit{ ol_val = val } exp_res_ty
+  | Just res_ty <- checkingExpType_maybe exp_res_ty
+  = let mki = typeMonoKind res_ty
+        env = mkRowSigEnv mki
+    in case val of
+         CsIntegral{}
+           | isJust (lookupRowEnv env fromIntegerRowName)
+             -> Just $ lit { ol_ext = OverLitP fromIntegerRowName res_ty }
+           | otherwise -> Nothing
+         _ -> panic "tcShortCutLit unfinished"
+             
+       
+  | otherwise
+  = Nothing
 
 {- *********************************************************************
 *                                                                      *

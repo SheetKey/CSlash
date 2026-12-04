@@ -16,6 +16,7 @@ import Numeric (fromRat)
 
 data Literal
   = LitChar Char
+  | LitInteger !Integer
   | LitNumber !LitNumType !Integer
   | LitNullAddr
   | LitFloat Rational

@@ -74,13 +74,13 @@ data Type p
     , ft_res :: Type p
     }
   | LocalTyRow Name (MonoKind p) (Maybe (Type p)) -- When we subst local rows, we retain the local name for equality checking.
-  | SetRowsTy (Type p) (Either [SetRow p] CoreRowEnv) -- Should really add a new CsPass 'Ds'
+  | SetRowsTy (Type p) (Either [SetRow p] (CoreRowEnv p)) -- Should really add a new CsPass 'Ds'
   | CastTy (Type p) (KindCoercion p)
   | Embed (MonoKind p) -- for application to a 'BigTyLamTy
   | KindCoercion (KindCoercion p) -- embed a kind coercion (evidence stuff)
   deriving Data.Data
 
-type CoreRowEnv = RowEnv' (Either (Type Zk) CoreExpr)
+type CoreRowEnv p = RowEnv' (Either (Type p) CoreExpr)
 
 data SetRow p where
   SetRowValTc

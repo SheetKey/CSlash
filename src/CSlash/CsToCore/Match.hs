@@ -12,7 +12,7 @@ import CSlash.Types.Basic
 
 import CSlash.Types.SourceText
     ( FractionalLit,
-      IntegralLit(il_value),
+      IntegralLit(..),
       negateFractionalLit,
       integralFractionalLit )
 import CSlash.Driver.DynFlags

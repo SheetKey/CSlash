@@ -5,13 +5,15 @@ module CSlash.Core.Folder where
 
 import CSlash.Cs.Pass
 
+import {-# SOURCE #-} CSlash.Core (CoreExpr)
 import CSlash.Core.Rep
 -- import CSlash.Core.Type
--- import CSlash.Core.Kind
+import CSlash.Core.Kind (nonDetFoldRowEnv)
 
 import CSlash.Types.Var
 
 import CSlash.Utils.Panic
+import CSlash.Utils.Misc (HasDebugCallStack)
 
 data CoreFolder p env a = CoreFolder
   { cf_ty_view :: Type p -> Maybe (Type p)
@@ -27,11 +29,12 @@ data CoreFolder p env a = CoreFolder
   , cf_thole :: env -> TypeCoercionHole -> a
   , cf_khole :: env -> KindCoercionHole -> a
   , cf_set_val_row :: env -> Either (CsExpr Tc, CsWrapper Tc) (CsExpr Zk, CsWrapper Zk) -> a
+  , cf_set_val_row_zk :: env -> CoreExpr -> a
   }
 
 {-# INLINE foldCore #-}
 foldCore
-  :: Monoid a
+  :: (HasDebugCallStack, Monoid a)
   => CoreFolder p env a
   -> env
   -> ( Type p -> a, [Type p] -> a
@@ -63,7 +66,8 @@ foldCore CoreFolder{..} env
 
     go_set_rows _ (Left []) = mempty
     go_set_rows env (Left (r:rs)) = go_set_row env r `mappend` go_set_rows env (Left rs)
-    go_set_rows env (Right _) = panic "folder Right row env"
+    go_set_rows env (Right row_env) =
+      nonDetFoldRowEnv (mappend . either (go_ty env) (cf_set_val_row_zk env)) mempty row_env
 
     go_ty env ty | Just ty' <- cf_ty_view ty = go_ty env ty'
     go_ty env (TyVarTy tv) = cf_tv env tv

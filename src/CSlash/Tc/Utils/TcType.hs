@@ -76,6 +76,10 @@ instance Outputable InferResult where
 mkCheckExpType :: Type Tc -> ExpType
 mkCheckExpType = Check
 
+checkingExpType_maybe :: ExpType -> Maybe (Type Tc)
+checkingExpType_maybe (Check ty) = Just ty
+checkingExpType_maybe _ = Nothing
+
 data ExpPatType
   = ExpFunPatTy ExpSigmaType
   | ExpForAllPatTy (ForAllBinder TcTyVar)
