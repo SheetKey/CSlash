@@ -236,11 +236,13 @@ simple_app env (Var v) as
 simple_app env (RowProj (ty1, ty2) nm) as
   | SetRowsTy _ (Right row_env) <- ty1
   , Just (Right (_, expr, _)) <- lookupRowEnvOcc row_env nm
-  = simple_app env expr as
+  = pprTrace "simple_app 1" (ppr expr $$ ppr as) $
+    simple_app env expr as
   | ty1' <- unsatCoreView ty1
   , Just (SetRowsTy _ (Right row_env)) <- ty1'
   , Just (Right (_, expr, _)) <- lookupRowEnvOcc row_env nm
-  = simple_app env expr as
+  = pprTrace "simple_app 2" (ppr expr $$ ppr as) $
+    simple_app env expr as
   | otherwise
   = pprPanic "simple_app"
     $ vcat [ text "ty1:" <+> ppr ty1
