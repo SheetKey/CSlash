@@ -190,9 +190,9 @@ ppr_expr add_par expr@(App {})
                            | otherwise = add_par
                      in case fun of
                           Var f -> case isDataConId_maybe f of
-                            Just dc | val_args `lengthIs` idArity f
-                                    , isTupleTyCon (dataConTyCon dc)
-                                    -> parens pp_tup_args
+                            -- Just dc | val_args `lengthIs` idArity f
+                            --         , isTupleTyCon (dataConTyCon dc)
+                            --         -> parens pp_tup_args
                             _ -> parens (hang fun_doc 2 pp_args)
                               where
                                 fun_doc = ppr_id_occ noParens f
