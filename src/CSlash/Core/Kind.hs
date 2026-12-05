@@ -635,7 +635,7 @@ seqMonoKind :: MonoKind Zk -> ()
 seqMonoKind (KiVarKi kv) = kv `seq` ()
 seqMonoKind (BIKi bi) = bi `seq` ()
 seqMonoKind (KiPredApp p k1 k2) = p `seq` seqMonoKind k1 `seq` seqMonoKind k2
-seqMonoKind (KiConApp{}) = panic "seqMonokind kiconapp"
+seqMonoKind (KiConApp (KiCon nm base _)) = seq nm `seq` seqMonoKind base -- TODO
 seqMonoKind (FunKi _ k1 k2) = seqMonoKind k1 `seq` seqMonoKind k2
 
 seqKiCo :: KindCoercion Zk -> ()

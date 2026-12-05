@@ -681,6 +681,8 @@ seqType (BigTyLamTy kv ty) = kv `seq` seqType ty
 seqType (CastTy ty co) = seqType ty `seq` seqKiCo co
 seqType (Embed ki) = seqMonoKind ki
 seqType (KindCoercion co) = seqKiCo co
+seqType (LocalTyRow nm ki ty) = seq nm `seq` seqType <$> ty `seq` seqMonoKind ki
+seqType (SetRowsTy ty _) = seqType ty -- TODO!
 
 seqTypes :: [Type Zk] -> ()
 seqTypes [] = ()
