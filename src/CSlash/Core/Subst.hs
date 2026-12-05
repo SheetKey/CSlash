@@ -879,8 +879,8 @@ subst_ty @_ @pass @_ @pass' subst ty = go ty
     go_set_ds_row it = case (it, csPass @pass, csPass @pass') of
       (Left (nm, ty), Zk, Zk) -> Left $! (nm,) $! go ty
       (Right (nm, e, ty), Zk, Zk) ->
-        let !e' = substExpr subst e
-            !ty' = go ty'
+        let !e' = substExprSC subst e
+            !ty' = go ty
         in Right $! (nm, e', ty')
       _ -> panic "go_set_ds_row"
 
