@@ -339,7 +339,7 @@ trivial_expr_fold :: (CoreId -> r) -> (Literal -> r) -> r -> r -> CoreExpr -> r
 trivial_expr_fold k_id k_lit k_triv k_not_triv = go
   where
     go (Var v) = k_id v
-    go (Lit l) | panic "litIsTrivial l" = k_lit l
+    go (Lit l) | litIsTrivial l = k_lit l
     go (Type _) = k_triv
     go (KiCo _) = k_triv
     go (Kind _) = k_triv

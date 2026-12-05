@@ -67,4 +67,6 @@ pprLiteral _ (LitNumber nt i)
       LitNumWord _ -> word i
 
 litIsTrivial :: Literal -> Bool
-litIsTrivial = panic "litIsTrivial"
+-- litIsTrivial (LitString _) = False
+litIsTrivial (LitInteger _) = True
+litIsTrivial other = pprPanic "litIsTrivial" (ppr other)
