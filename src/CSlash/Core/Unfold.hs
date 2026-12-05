@@ -279,6 +279,8 @@ sizeExpr opts !bOMB_OUT_SIZE top_args expr
     isZeroBitExpr _ = False
 
 litSize :: Literal -> Int
+litSize (LitNumber {}) = 0
+litSize (LitInteger {}) = 0
 litSize _ = panic "litSize"
 
 callSize :: Int -> Int -> Int

@@ -80,7 +80,7 @@ data Type p
   | KindCoercion (KindCoercion p) -- embed a kind coercion (evidence stuff)
   deriving Data.Data
 
-type CoreRowEnv p = RowEnv' (Either (Type p) CoreExpr)
+type CoreRowEnv p = RowEnv' (Either (Name, Type p) (Name, CoreExpr, Type p))
 
 data SetRow p where
   SetRowValTc
@@ -871,10 +871,10 @@ debug_ppr_ty prec (LocalTyRow nm ki (Just ty)) = maybeParen prec appPrec $
 
 debug_ppr_ty _ (SetRowsTy base (Left rows))
   = ppr base <+> dot <> braces
-    (fsep (punctuate comma (map debug_ppr_set_row rows)))
+    (text "Left" <+> fsep (punctuate comma (map debug_ppr_set_row rows)))
 
 debug_ppr_ty _ (SetRowsTy base (Right rows))
-  = ppr base <+> dot <> braces (ppr rows)
+  = ppr base <+> dot <> braces (text "Right" <+> ppr rows)
 
 debug_ppr_set_row :: HasPass p pass => SetRow p -> SDoc
 debug_ppr_set_row (SetRowValTc nm (expr, wrap) _)

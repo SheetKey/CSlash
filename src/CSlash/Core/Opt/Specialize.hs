@@ -246,6 +246,9 @@ specExpr env (Cast e co) = do
 specExpr env (Tick tickish body) = do
   (body', uds) <- specExpr env body
   return (Tick (specTickish env tickish) body', uds)
+
+specExpr env (RowProj (ty1, ty2) nm)
+  = return (RowProj (substTy env ty1, substTy env ty2) nm, emptyUDs)
   
 specExpr env expr@(App {}) = do
   let (fun_in, args_in) = collectArgs expr

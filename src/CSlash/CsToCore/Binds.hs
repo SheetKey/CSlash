@@ -240,8 +240,9 @@ dsSetRows :: [SetRow Zk] -> DsM (CoreRowEnv Zk)
 dsSetRows = foldM go emptyRowEnv
   where
     go :: CoreRowEnv Zk -> SetRow Zk -> DsM (CoreRowEnv Zk)
-    go !env (SetRowTy nm ty) = return $! extendRowEnv env nm (Left ty)
+    go !env (SetRowTy nm ty) = return $! extendRowEnv env nm (Left (nm, ty))
     go !_ SetRowValTc{} = panic "dsSetRows SetRowValTc"
-    go !env (SetRowValZk nm (e, co_fn) _) = dsCsWrapper co_fn $ \core_wrap -> do
+    go !env (SetRowValZk nm (e, co_fn) ty) = dsCsWrapper co_fn $ \core_wrap -> do
+      -- Type ty' <- dsType ty -- NOTE: Don't dsType unless we're actually going to try getting rows from it at some point. This ty is only so typeMonoKind will succeed, which does NOT require it to have desugared row envs. (Since we only wants types/kinds of rows.)
       e' <- dsExpr e
-      return $! extendRowEnv env nm (Right (core_wrap e'))
+      return $! extendRowEnv env nm (Right (nm, core_wrap e', ty))

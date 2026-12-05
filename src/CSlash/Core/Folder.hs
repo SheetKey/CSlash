@@ -67,7 +67,11 @@ foldCore CoreFolder{..} env
     go_set_rows _ (Left []) = mempty
     go_set_rows env (Left (r:rs)) = go_set_row env r `mappend` go_set_rows env (Left rs)
     go_set_rows env (Right row_env) =
-      nonDetFoldRowEnv (mappend . either (go_ty env) (cf_set_val_row_zk env)) mempty row_env
+      nonDetFoldRowEnv
+      (mappend . either
+       (go_ty env . snd)
+       (cf_set_val_row_zk env . (\(_, b, _) -> b))) -- TODO: should we also fold the cached type of the core expr?
+       mempty row_env
 
     go_ty env ty | Just ty' <- cf_ty_view ty = go_ty env ty'
     go_ty env (TyVarTy tv) = cf_tv env tv

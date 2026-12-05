@@ -10,6 +10,7 @@ import CSlash.Platform
 import CSlash.CsToCore.Errors.Types
 import CSlash.CsToCore.Monad
 import CSlash.CsToCore.Utils
+import CSlash.CsToCore.Binds
 
 import CSlash.Cs
 
@@ -55,17 +56,18 @@ import GHC.Real ( Ratio(..), numerator, denominator )
 *                                                                      *
 ********************************************************************* -}
 
-dsOverLit :: CsOverLit Zk -> CoreExpr
-dsOverLit OverLit{ ol_val = val, ol_ext = OverLitP nm ty } = case val of
-  CsIntegral (IL { il_value = i }) -> 
-    mkCoreApp doc (RowProj (ty, row_ty) (nameOccName nm)) (Lit $ LitInteger i)
-    where row_ty = case lookupRowEnv env nm of
-                     Just (RowTySig _ ty) -> ty
-                     _ -> panic "dsOverLit fail"
-  _ -> panic "dsOverLit unfinished"
-  where
-    env = mkRowSigEnv (typeMonoKind ty)
-    doc = text "dsOverLit" $$ (ppr ty <> dot <> ppr nm <+> ppr val)
+dsOverLit :: CsOverLit Zk -> DsM CoreExpr
+dsOverLit OverLit{ ol_val = val, ol_ext = OverLitP nm ty } = do
+  Type ty <- dsType ty -- Need to do this here since dsType is in DsM (avoids needing another in CoreM)
+  let env = mkRowSigEnv (typeMonoKind ty)
+      doc = text "dsOverLit" $$ (ppr ty <> dot <> ppr nm <+> ppr val)
+  return $ case val of
+    CsIntegral (IL { il_value = i }) -> 
+      mkCoreApp doc (RowProj (ty, row_ty) (nameOccName nm)) (Lit $ LitInteger i)
+      where row_ty = case lookupRowEnv env nm of
+                       Just (RowTySig _ ty) -> ty
+                       _ -> panic "dsOverLit fail"
+    _ -> panic "dsOverLit"
 
 {- *********************************************************************
 *                                                                      *

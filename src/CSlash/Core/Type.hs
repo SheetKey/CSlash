@@ -759,12 +759,18 @@ typeMonoKind (KindCoercion kco) = kiCoercionKind kco
 typeMonoKind (LocalTyRow _ ki _) = ki
 typeMonoKind (SetRowsTy base (Left rows))
   = KiConApp $ KiCon Nothing (typeMonoKind base) (rowSigOfRow <$> rows)
-typeMonoKind (SetRowsTy base (Right _)) = panic "typeMonoKind Right row env"
+typeMonoKind (SetRowsTy base (Right env))
+  = KiConApp $ KiCon Nothing (typeMonoKind base) (rowSigOfCoreRowEnvElt <$> rowEnvElts env)
 
 rowSigOfRow :: HasPass p pass => SetRow p -> RowSig p
 rowSigOfRow (SetRowValTc nm _ ty) = RowTySig nm ty
 rowSigOfRow (SetRowValZk nm _ ty) = RowTySig nm ty
 rowSigOfRow (SetRowTy nm ty) = RowKiSig nm (typeMonoKind ty)
+
+rowSigOfCoreRowEnvElt
+  :: HasPass p pass => Either (Name, Type p) (Name, coreExpr, Type p) -> RowSig p
+rowSigOfCoreRowEnvElt (Left (nm, ty)) = RowKiSig nm (typeMonoKind ty)
+rowSigOfCoreRowEnvElt (Right (nm, _, ty)) = RowTySig nm ty
 
 handle_non_mono :: Kind p -> (Kind p -> SDoc) -> MonoKind p
 handle_non_mono ki doc = case ki of

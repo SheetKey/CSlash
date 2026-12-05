@@ -1,3 +1,4 @@
+{-# LANGUAGE TupleSections #-}
 {-# LANGUAGE TypeApplications #-}
 {-# LANGUAGE TypeAbstractions #-}
 {-# LANGUAGE UndecidableInstances #-}
@@ -876,8 +877,11 @@ subst_ty @_ @pass @_ @pass' subst ty = go ty
     go_set_row (SetRowTy name ty) = (SetRowTy $! name) $! go ty
 
     go_set_ds_row it = case (it, csPass @pass, csPass @pass') of
-      (Left ty, Zk, Zk) -> Left $! go ty
-      (Right e, Zk, Zk) -> Right $! substExpr subst e
+      (Left (nm, ty), Zk, Zk) -> Left $! (nm,) $! go ty
+      (Right (nm, e, ty), Zk, Zk) ->
+        let !e' = substExpr subst e
+            !ty' = go ty'
+        in Right $! (nm, e', ty')
       _ -> panic "go_set_ds_row"
 
 substTyVar :: (HasPass p pass, HasPass p' pass') => Subst p p' -> TyVar p -> Type p'

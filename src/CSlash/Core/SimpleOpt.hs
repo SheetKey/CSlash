@@ -18,6 +18,7 @@ import CSlash.Core.Type.Compare
 import CSlash.Core.Kind
 import CSlash.Core.Predicate( isTyCoVarType )
 
+import CSlash.Types.Name.Occurrence (occNameFS)
 import CSlash.Types.Literal
 import CSlash.Types.Var.Class
 import CSlash.Types.Var.Id
@@ -157,8 +158,15 @@ simple_opt_expr env expr = pprTrace "simple_opt_expr" (ppr expr) $ go expr
       = simple_opt_clo in_scope clo
       | otherwise
       = lookupIdSubst subst v
-    go (RowProj (ty, row_ty) occ)
-      = panic "RowProj (substTyUnchecked subst ty, substTyUnchecked row_ty) occ"
+    go (RowProj (ty1, ty2) nm)
+      = let ty1' = substTyUnchecked subst ty1
+            ty2' = substTyUnchecked subst ty2
+        in case unsatCoreView ty1' of
+             Just (SetRowsTy _ (Right env))
+               | Just (Right (_, expr, _)) <- lookupRowEnvOcc env nm
+                 -> expr
+             _ -> pprTrace "simple_opt_row_proj" (ppr ty1' $$ ppr nm) $
+                  RowProj (ty1', ty2') nm
     go (App e1 e2) = simple_app env e1 [(env, e2)]
     go (Type ty) = Type (substTyUnchecked subst ty)
     go (KiCo kco) = KiCo (go_kco kco)
@@ -224,6 +232,21 @@ simple_app env (Var v) as
   | otherwise
   = let out_fn = lookupIdSubst (soe_subst env) v
     in finish_app env out_fn as
+
+simple_app env (RowProj (ty1, ty2) nm) as
+  | SetRowsTy _ (Right row_env) <- ty1
+  , Just (Right (_, expr, _)) <- lookupRowEnvOcc row_env nm
+  = simple_app env expr as
+  | ty1' <- unsatCoreView ty1
+  , Just (SetRowsTy _ (Right row_env)) <- ty1'
+  , Just (Right (_, expr, _)) <- lookupRowEnvOcc row_env nm
+  = simple_app env expr as
+  | otherwise
+  = pprPanic "simple_app"
+    $ vcat [ text "ty1:" <+> ppr ty1
+           , text "name:" <+> ppr nm
+           , text "occFsUq:" <+> ppr (getUnique (occNameFS nm))
+           , text "unsatCoreView ty1:" <+> ppr (unsatCoreView ty1) ]
 
 simple_app env (App e1 e2) as
   = simple_app env e1 ((env, e2) : as)

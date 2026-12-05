@@ -78,7 +78,7 @@ dsExpr (CsLit _ lit) = do panic "lit"
 
 dsExpr (CsOverLit _ lit) = 
   -- warnAboutOverflowedOverLit lit TODO: Probably want the warning to happen in the fromInteger implementations
-  return $ dsOverLit lit
+  dsOverLit lit
 
 dsExpr e@(XExpr ext_expr_tc)
   = case ext_expr_tc of
@@ -100,16 +100,18 @@ dsExpr (CsLam (_, fun_kis) mg) = do
 
 dsExpr (CsTyLam {}) = panic "CsTyLam"
 
-dsExpr e@(CsRowProj (ty, row_ty) _ occ) = do
-  ty' <- dsType ty
-  traceIf (text "dsExpr CsRowProj" $$ ppr e $$ ppr ty $$ ppr ty')
-  case ty' of
-    Type (SetRowsTy ty (Right env))
-      | Just (Right e) <- lookupRowEnvOcc env occ 
-        -> return e
-    Type (SetRowsTy _ (Left _)) -> panic "Left row env after dsType"
-    Type ty -> return $ RowProj (ty, row_ty) occ
-    _ -> panic "dsExpr unreachable"
+-- dsExpr e@(CsRowProj (ty, row_ty) _ occ) = do
+  -- TODO: rethink unsatCoreView and if we need it here!
+  -- I don't think we do, since unsatCoreFullView is called in dsType.
+  -- ty' <- dsType ty
+  -- traceIf (text "dsExpr CsRowProj" $$ ppr e $$ ppr ty $$ ppr ty')
+  -- case ty' of
+  --   Type (SetRowsTy ty (Right env))
+  --     | Just (Right e) <- lookupRowEnvOcc env occ 
+  --       -> return e
+  --   Type (SetRowsTy _ (Left _)) -> panic "Left row env after dsType"
+  --   Type ty -> return $ RowProj (ty, row_ty) occ
+  --   _ -> panic "dsExpr unreachable"
 
 dsExpr other = pprPanic "dsExpr" (ppr other)
 
