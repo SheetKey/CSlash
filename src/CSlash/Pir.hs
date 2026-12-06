@@ -162,8 +162,13 @@ data GenPirStatics (rawOnly :: Bool) where
 instance OutputableP Platform (GenPirStatics a) where
   pdoc = pprStatics
 
-type PirStatics = GenPirStatics 'False
-type RawPirStatics = GenPirStatics 'True
+-- type PirStatics = GenPirStatics 'False
+-- type RawPirStatics = GenPirStatics 'True
+type PirStatics = ()
+type RawPirStatics = ()
+
+instance OutputableP Platform () where
+  pdoc _ _ = text "PirStatics()"
 
 removeDeterm :: DPirGroup -> PirGroup
 removeDeterm = map removeDetermDecl
