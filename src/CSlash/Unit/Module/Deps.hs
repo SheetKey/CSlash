@@ -13,6 +13,7 @@ import CSlash.Unit.State
 import CSlash.Utils.Fingerprint
 import CSlash.Utils.Binary
 import CSlash.Utils.Outputable
+import CSlash.Utils.Panic
 
 import Data.List (sortBy, sort, partition)
 import Data.Set (Set)
@@ -55,7 +56,7 @@ noDependencies = Deps
   }
 
 pprDeps :: UnitState -> Dependencies -> SDoc
-pprDeps = undefined
+pprDeps = panic "pprDeps"
 
 data Usage
   = UsagePackageModule -- module from another package

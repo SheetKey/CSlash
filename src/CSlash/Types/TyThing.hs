@@ -51,7 +51,7 @@ mkAnId :: Id p -> TyThing p
 mkAnId = AnId
 
 pprShortTyThing :: TyThing p -> SDoc
-pprShortTyThing = undefined
+pprShortTyThing = panic "pprShortTyThing"
 
 tyThingCategory :: TyThing p -> String
 tyThingCategory (ATyCon _) = "type constructor"

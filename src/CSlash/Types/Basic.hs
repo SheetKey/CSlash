@@ -27,6 +27,7 @@ import GHC.Types.Basic as X hiding
   
 import CSlash.Language.Syntax.Basic
 import CSlash.Utils.Outputable as O
+import CSlash.Utils.Panic
 
 import Control.DeepSeq
 import Data.Data
@@ -120,7 +121,7 @@ instance Outputable UnfoldingSource where
   ppr VanillaSrc = text "<vanilla>"
 
 instance Outputable GenReason where
-  ppr DoExpansion{} = undefined
+  ppr DoExpansion{} = panic "DoExpansion"
   ppr OtherExpansion = text "OtherExpansion"
 
 instance Outputable Origin where

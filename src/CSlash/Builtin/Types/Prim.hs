@@ -245,7 +245,7 @@ eqTyCon = mkPrimTyCon eqTyConName kind 2
   where
     (k1, k2) = case mkTemplateKindVars 2 of
                  [k1, k2] -> (k1, k2)
-                 _ -> undefined
+                 _ -> panic "unreachable"
     -- forall k1. k -> k -> UKd
     kind = ForAllKi k1
            $ ForAllKi k2

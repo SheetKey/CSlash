@@ -151,7 +151,7 @@ tc_group top_lvl sig_fn (NonRecursive, binds) closed thing_inside = do
 
 tc_group @thing top_lvl sig_fn (Recursive, binds) closed thing_inside = do
   traceTc "tc_group rec" (pprLCsBinds binds)
-  whenIsJust mbFirstPatSyn $ undefined
+  whenIsJust mbFirstPatSyn $ panic "mbFirstPatSyn"
   (binds1, wrapper, thing) <- go sccs
   return ([(Recursive, binds1)], wrapper, thing)
 
@@ -363,7 +363,7 @@ tcPolyInfer rec_tc tc_sig_fn bind_list = do
 
   let name_taus = [ (mbi_poly_name info, varType (mbi_mono_id info))
                   | info <- mono_infos ]
-      infer_mode = if apply_mr then ApplyMR else undefined
+      infer_mode = if apply_mr then ApplyMR else panic "tcPolyInfer"
 
   traceTc "simplifyInfer call" (ppr tclvl $$ ppr name_taus $$ ppr wanted)
 
